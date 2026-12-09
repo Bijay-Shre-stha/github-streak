@@ -354,10 +354,10 @@ export default function Home(): ReactElement {
         <div className="absolute bottom-[-20%] right-[-10%] w-[50%] h-[50%] rounded-full bg-blue-500/5 blur-[120px]" />
       </div>
 
-      <main className="relative flex flex-col lg:flex-row items-center lg:items-start justify-center lg:justify-between min-h-[90vh] px-4 sm:px-6 lg:px-8 py-16 lg:py-24 max-w-7xl mx-auto w-full gap-12 lg:gap-8">
+      <main className="relative flex flex-col lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center lg:items-start justify-center min-h-[90vh] px-4 sm:px-6 lg:px-8 py-16 lg:py-24 max-w-7xl mx-auto w-full gap-12 lg:gap-8">
 
         {/* Left Column: Hero & Search */}
-        <div className="w-full lg:w-[45%] flex flex-col items-center lg:items-start text-center lg:text-left space-y-8">
+        <div className="w-full flex flex-col items-center lg:items-start text-center lg:text-left space-y-8">
 
           {/* Hero Section */}
           <div className="w-full">
@@ -365,10 +365,7 @@ export default function Home(): ReactElement {
               Your GitHub streak, ready for your README
             </h1>
             <p className="max-w-2xl mx-auto lg:mx-0 text-lg text-zinc-700 dark:text-zinc-300 leading-relaxed">
-              Enter a GitHub username to see the{" "}
-              <span className="font-semibold text-green-700 dark:text-green-400">current streak</span>,{" "}
-              <span className="font-semibold text-amber-700 dark:text-amber-400">longest streak</span>{" "}
-              and total contributions, then copy a card into your profile README.
+              Generate and copy a live stats card for your GitHub profile README.
             </p>
           </div>
 
@@ -466,14 +463,14 @@ export default function Home(): ReactElement {
                       ? username.trim() === ""
                       : userA.trim() === "" || userB.trim() === "")
                   }
-                  aria-label={mode === "single" ? "Get streak" : "Compare streaks"}
+                  aria-label={mode === "single" ? "Generate card" : "Compare streaks"}
                   className="flex items-center justify-center bg-zinc-900 dark:bg-white text-white dark:text-black py-3 px-5 rounded-xl font-bold transition-transform active:scale-95 disabled:opacity-50 disabled:active:scale-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 mr-1 gap-2"
                 >
                   {isLoading ? (
                     <Loader2 className="animate-spin" size={20} aria-hidden />
                   ) : (
                     <>
-                      <span className="hidden sm:inline">{mode === "single" ? "Get streak" : "Compare"}</span>
+                      <span className="hidden sm:inline">{mode === "single" ? "Generate card" : "Compare"}</span>
                       <Search size={20} className="sm:hidden" aria-hidden />
                     </>
                   )}
@@ -490,10 +487,30 @@ export default function Home(): ReactElement {
               </p>
             )}
 
+            {/* Theme Selector */}
+            <div className="mt-4 flex flex-wrap items-center justify-center lg:justify-start gap-2" role="group" aria-label="Card theme">
+              <div className="flex items-center gap-1.5 mr-1 text-zinc-600 dark:text-zinc-400" aria-hidden>
+                <Palette size={14} />
+                <span className="text-xs font-semibold uppercase tracking-wider">Theme</span>
+              </div>
+              {Object.keys(themes).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTheme(t)}
+                  aria-pressed={theme === t}
+                  className={`text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full transition-all duration-200 ${theme === t
+                    ? "bg-zinc-900 text-white dark:bg-white dark:text-black shadow-md"
+                    : "bg-white text-zinc-700 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
+                    }`}
+                >
+                  {t.charAt(0).toUpperCase() + t.slice(1)}
+                </button>
+              ))}
+            </div>
+
             <p className="mt-4 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Private contributions are counted only when the user shows them on
-              their GitHub profile or the server&apos;s GitHub token can access
-              them. Dates use UTC.
+              Includes private contributions if enabled on your GitHub profile. All dates are in UTC.
             </p>
 
             {/* Quick Suggestions */}
@@ -548,32 +565,11 @@ export default function Home(): ReactElement {
               </section>
             )}
 
-            {/* Theme Selector */}
-            <div className="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-2" role="group" aria-label="Card theme">
-              <div className="flex items-center gap-1.5 mr-1 text-zinc-600 dark:text-zinc-400" aria-hidden>
-                <Palette size={14} />
-                <span className="text-xs font-semibold uppercase tracking-wider">Theme</span>
-              </div>
-              {Object.keys(themes).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setTheme(t)}
-                  aria-pressed={theme === t}
-                  className={`text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full transition-all duration-200 ${theme === t
-                    ? "bg-zinc-900 text-white dark:bg-white dark:text-black shadow-md"
-                    : "bg-white text-zinc-700 hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
-                    }`}
-                >
-                  {t.charAt(0).toUpperCase() + t.slice(1)}
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
         {/* Right Column: Stats Result or Empty State */}
-        <div className="w-full lg:w-[55%] min-h-100 flex items-center justify-center lg:justify-end">
+        <div className="w-full min-h-100 flex items-center justify-center lg:justify-end">
           {isLoading && !hasResults ? (
             <div className="flex flex-col items-center justify-center opacity-80" aria-hidden>
               <div className="relative flex items-center justify-center w-24 h-24 mb-6">
